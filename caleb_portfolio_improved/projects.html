@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Projects — Caleb Wachira</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css"/>
+  <style>
+    body { background: var(--proj-bg); color: var(--proj-text); font-family: 'Outfit', sans-serif; }
+    #cursor { background: var(--proj-primary-l); box-shadow: 0 0 12px var(--proj-glow); }
+    #cursor-ring { border-color: rgba(168,160,216,0.4); }
+    body.hovering #cursor { background: var(--proj-primary); }
+
+    .page-hero {
+      padding:100px 60px 80px;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(100,90,200,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 90% 80%, rgba(60,50,160,0.12) 0%, transparent 50%),
+        var(--proj-bg);
+      border-bottom: 1px solid rgba(150,140,220,0.14);
+      position:relative;overflow:hidden;
+    }
+    /* Titanium scan lines */
+    .page-hero::before {
+      content:''; position:absolute; inset:0; z-index:0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(150,140,220,0.015) 2px, rgba(150,140,220,0.015) 4px);
+    }
+    .hero-blob { position:absolute;right:-80px;bottom:-80px;width:500px;height:500px;
+      background:radial-gradient(circle, rgba(100,90,200,0.12) 0%, transparent 70%);
+      animation:floatY 12s ease infinite;pointer-events:none;border-radius:50%;filter:blur(60px); }
+
+    .page-hero-inner { max-width:700px;margin:0 auto;text-align:center;position:relative;z-index:1; }
+    .page-hero h1 {
+      font-family:'Syne',sans-serif;font-size:clamp(48px,6vw,80px);font-weight:800;line-height:1;
+      background: linear-gradient(135deg, #FFFFFF 0%, #D0C8FF 50%, #A8A0D8 100%);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .page-hero h1 .accent {
+      background: linear-gradient(135deg, #B0A8E8, #7870B8);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .page-hero p { font-size:15px;color:rgba(200,198,240,0.65);line-height:1.8;margin-top:16px; }
+
+    .eyebrow-proj {
+      display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:100px;
+      font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:18px;
+      background: linear-gradient(135deg, rgba(100,90,200,0.12), rgba(80,70,180,0.08));
+      border:1px solid rgba(150,140,220,0.22);color:rgba(200,195,240,0.8);
+      font-family:'Outfit',sans-serif;
+    }
+    .eyebrow-dot { width:5px;height:5px;border-radius:50%;background:currentColor; }
+
+    /* PROJECTS SECTION */
+    .projects-section { padding:80px 60px;max-width:1200px;margin:0 auto; }
+    .projects-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:24px;margin-top:48px; }
+
+    .project-card {
+      background: linear-gradient(145deg, rgba(15,13,30,0.95), rgba(12,10,25,0.9));
+      border-radius:16px;
+      border:1px solid rgba(130,120,210,0.18);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+      overflow:hidden;cursor:pointer;
+      transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      backdrop-filter: blur(10px);
+    }
+    .project-card:hover { transform:translateY(-8px);
+      box-shadow:0 20px 60px rgba(100,90,200,0.25);
+      border-color:rgba(180,170,240,0.35); }
+
+    .project-card-top { padding:32px 32px 24px;position:relative; }
+    /* Top shimmer line */
+    .project-card-top::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:1px;
+      background: linear-gradient(90deg, transparent, rgba(150,140,220,0.4), transparent);
+    }
+    .proj-header { display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px; }
+    .proj-icon { width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px; }
+    .proj-icon.dark { background: linear-gradient(135deg, rgba(100,90,200,0.15), rgba(80,70,180,0.1)); border: 1px solid rgba(130,120,210,0.2); }
+    .proj-icon.mid  { background: linear-gradient(135deg, rgba(80,70,190,0.12), rgba(60,50,170,0.08)); border: 1px solid rgba(120,110,200,0.18); }
+
+    .proj-status { display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:100px;font-size:10px;font-weight:700;letter-spacing:0.5px; }
+    .status-done { background:rgba(94,218,138,0.1);color:#5EDA8A; }
+    .status-wip  { background:rgba(100,130,220,0.12);color:#88B0E8; }
+
+    .proj-title { font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#FFFFFF;margin-bottom:10px; }
+    .proj-desc { font-size:13px;color:rgba(200,198,240,0.65);line-height:1.75; }
+
+    .project-card-bottom {
+      padding:18px 32px 24px;
+      border-top:1px solid rgba(120,110,210,0.12);
+      display:flex;justify-content:space-between;align-items:center;
+    }
+    .proj-tags { display:flex;flex-wrap:wrap;gap:6px; }
+    .p-tag { padding:4px 12px;border-radius:100px;font-size:11px;font-weight:600;
+      background:rgba(100,90,200,0.1);color:rgba(200,195,240,0.75);
+      border:1px solid rgba(130,120,210,0.22); }
+    .proj-link { display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+      color:rgba(200,195,240,0.7);text-decoration:none;white-space:nowrap;transition:gap 0.2s,color 0.2s; }
+    .proj-link:hover { gap:10px;color:#FFFFFF; }
+
+    /* FEATURED */
+    .project-card.featured { grid-column:1/-1;display:grid;grid-template-columns:1.2fr 1fr; }
+    .project-card.featured .project-card-top { padding:44px; }
+    .project-card.featured .project-card-bottom { border-top:none;border-left:1px solid rgba(120,110,210,0.12);padding:44px;flex-direction:column;justify-content:center;align-items:flex-start;gap:20px; }
+    .project-card.featured .proj-title { font-size:28px; }
+
+    .what-i-learn { font-size:11px;font-weight:600;color:rgba(200,195,240,0.4);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:10px; }
+    .learn-list { list-style:none;padding:0; }
+    .learn-list li { font-size:13px;color:rgba(200,198,240,0.65);line-height:2.2; }
+
+    .btn-proj {
+      background: linear-gradient(135deg, #5858A0, #8878D0, #6060B8);
+      color:#fff;
+      box-shadow: 0 4px 20px rgba(100,90,200,0.4);
+    }
+    .btn-proj:hover { box-shadow:0 8px 32px rgba(120,110,220,0.55);transform:translateY(-2px); }
+    .btn-proj-outline { color:rgba(200,195,240,0.8);border-color:rgba(130,120,210,0.3);background:transparent; }
+    .btn-proj-outline:hover { background:rgba(100,90,200,0.1);border-color:rgba(160,150,230,0.5); }
+
+    /* CTA BANNER */
+    .cta-banner {
+      margin:0 60px 80px;border-radius:20px;
+      background: linear-gradient(135deg, #0C0B20, #181630, #0F0E28);
+      border: 1px solid rgba(130,120,210,0.25);
+      padding:56px;display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap;
+      position:relative; overflow:hidden;
+    }
+    .cta-banner::before {
+      content:''; position:absolute; inset:0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(100,90,200,0.2) 0%, transparent 60%);
+      pointer-events:none;
+    }
+    .cta-banner h3 { font-family:'Syne',sans-serif;font-size:36px;font-weight:800;
+      background: linear-gradient(135deg, #FFFFFF, #C0B8F0);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+      margin-bottom:8px; }
+    .cta-banner p { font-size:14px;color:rgba(200,195,240,0.6);max-width:420px;line-height:1.7; }
+    .btn-cta-primary {
+      background: linear-gradient(135deg, #D0C8FF, #B8B0F0);
+      color:#0C0B20;font-weight:700;
+      box-shadow:0 4px 24px rgba(160,150,240,0.4);
+    }
+    .btn-cta-primary:hover { transform:translateY(-3px);box-shadow:0 8px 32px rgba(180,170,255,0.5); }
+    .btn-cta-secondary { color:rgba(200,195,240,0.8);border-color:rgba(150,140,220,0.3); }
+    .btn-cta-secondary:hover { background:rgba(100,90,200,0.1);color:white; }
+
+    footer { background:rgba(5,5,12,0.95);border-color:rgba(110,100,200,0.1); }
+    footer .footer-copy { color:rgba(200,198,240,0.35); }
+    footer .footer-link { color:rgba(200,198,240,0.35); }
+    footer .footer-link:hover { color:var(--proj-primary-l); }
+
+    @media(max-width:900px){ .project-card.featured{grid-template-columns:1fr;} .project-card.featured .project-card-bottom{border-top:1px solid rgba(120,110,210,0.12);border-left:none;} }
+    @media(max-width:768px){ .page-hero,.projects-section{padding-left:20px;padding-right:20px;} .cta-banner{margin:0 20px 60px;padding:36px 24px;} .projects-grid{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body data-page="projects">
+<div id="cursor"></div><div id="cursor-ring"></div>
+<nav>
+  <a href="index.html" class="nav-logo"><div class="nav-logo-mark">CW</div><div><span class="nav-logo-text">Caleb Wachira</span><span class="nav-logo-sub">Software Engineer</span></div></a>
+  <div class="nav-links">
+    <a href="index.html"    class="nav-link" data-page="home">Home</a>
+    <a href="about.html"    class="nav-link" data-page="about">About</a>
+    <a href="skills.html"   class="nav-link" data-page="skills">Skills</a>
+    <a href="projects.html" class="nav-link" data-page="projects">Projects</a>
+    <a href="contact.html"  class="nav-link" data-page="contact">Contact</a>
+  </div>
+  <div class="hamburger" onclick="toggleMobileNav()"><div class="ham-line"></div><div class="ham-line"></div><div class="ham-line"></div></div>
+</nav>
+<div class="mobile-nav" id="mobileNav">
+  <button class="mobile-close" onclick="toggleMobileNav()">✕</button>
+  <a href="index.html"    class="nav-link" data-page="home">Home</a>
+  <a href="about.html"    class="nav-link" data-page="about">About</a>
+  <a href="skills.html"   class="nav-link" data-page="skills">Skills</a>
+  <a href="projects.html" class="nav-link" data-page="projects">Projects</a>
+  <a href="contact.html"  class="nav-link" data-page="contact">Contact</a>
+</div>
+
+<main>
+  <section class="page-hero">
+    <div class="hero-blob"></div>
+    <div class="page-hero-inner fade-up">
+      <div class="eyebrow-proj" style="margin:0 auto 20px;"><div class="eyebrow-dot"></div>Portfolio</div>
+      <h1>Things I've <span class="accent">Built</span></h1>
+      <p>Real projects. Real code. Each one built to solve a problem, learn something new, or compete for a win.</p>
+    </div>
+  </section>
+
+  <section class="projects-section">
+    <div class="projects-grid">
+      <!-- FEATURED -->
+      <div class="project-card featured reveal">
+        <div class="project-card-top">
+          <div class="proj-header">
+            <div class="proj-icon dark">🧠</div>
+            <span class="proj-status status-wip">● In Progress</span>
+          </div>
+          <div class="proj-title">AI Study Assistant</div>
+          <div class="proj-desc">An intelligent chatbot that ingests lecture notes and PDFs, then answers student questions using LLM APIs. Designed to help university students study smarter and revise faster — born from a personal need at Kirinyaga University.</div>
+          <div class="proj-tags" style="margin-top:20px;">
+            <span class="p-tag">Python</span><span class="p-tag">AI APIs</span><span class="p-tag">NLP</span><span class="p-tag">FastAPI</span><span class="p-tag">LangChain</span>
+          </div>
+        </div>
+        <div class="project-card-bottom">
+          <div>
+            <div class="what-i-learn">What I'm learning:</div>
+            <ul class="learn-list">
+              <li>✦ Building RAG pipelines</li>
+              <li>✦ Embedding documents with vector search</li>
+              <li>✦ Deploying FastAPI to the cloud</li>
+            </ul>
+          </div>
+          <a href="https://github.com/Calwachira" target="_blank" class="btn-primary btn-proj" style="margin-top:16px;">View on GitHub →</a>
+        </div>
+      </div>
+
+      <!-- CARD 2 -->
+      <div class="project-card reveal" style="transition-delay:.1s">
+        <div class="project-card-top">
+          <div class="proj-header">
+            <div class="proj-icon mid">📈</div>
+            <span class="proj-status status-wip">● In Progress</span>
+          </div>
+          <div class="proj-title">AI Data Dashboard</div>
+          <div class="proj-desc">An analytics dashboard that uses AI to explain data insights in plain English — making complex data accessible to non-technical decision makers.</div>
+        </div>
+        <div class="project-card-bottom">
+          <div class="proj-tags"><span class="p-tag">Python</span><span class="p-tag">SQL</span><span class="p-tag">Streamlit</span></div>
+          <a href="https://github.com/Calwachira" target="_blank" class="proj-link">GitHub →</a>
+        </div>
+      </div>
+
+      <!-- CARD 3 -->
+      <div class="project-card reveal" style="transition-delay:.2s">
+        <div class="project-card-top">
+          <div class="proj-header">
+            <div class="proj-icon dark">🔐</div>
+            <span class="proj-status status-done">✓ Completed</span>
+          </div>
+          <div class="proj-title">Network Security Scanner</div>
+          <div class="proj-desc">A basic network vulnerability scanner built to demonstrate cybersecurity fundamentals from my Cisco certification — scanning for open ports and common misconfigurations.</div>
+        </div>
+        <div class="project-card-bottom">
+          <div class="proj-tags"><span class="p-tag">Python</span><span class="p-tag">Linux</span><span class="p-tag">Networking</span></div>
+          <a href="https://github.com/Calwachira" target="_blank" class="proj-link">GitHub →</a>
+        </div>
+      </div>
+
+      <!-- CARD 4 -->
+      <div class="project-card reveal" style="transition-delay:.3s">
+        <div class="project-card-top">
+          <div class="proj-header">
+            <div class="proj-icon mid">💼</div>
+            <span class="proj-status status-done">✓ Completed</span>
+          </div>
+          <div class="proj-title">This Portfolio</div>
+          <div class="proj-desc">A multi-page personal portfolio built with pure HTML, CSS, and JavaScript — with distinct per-page color themes, smooth animations, and interactive UI elements.</div>
+        </div>
+        <div class="project-card-bottom">
+          <div class="proj-tags"><span class="p-tag">HTML</span><span class="p-tag">CSS</span><span class="p-tag">JavaScript</span></div>
+          <a href="https://github.com/Calwachira" target="_blank" class="proj-link">GitHub →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta-banner reveal">
+    <div>
+      <h3>More Projects Coming.</h3>
+      <p>I'm constantly building and learning. Follow my GitHub to see new projects as they ship — hackathon entries, open-source tools, and AI experiments.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <a href="https://github.com/Calwachira" target="_blank" class="btn-primary btn-cta-primary">Follow on GitHub →</a>
+      <a href="contact.html" class="btn-secondary btn-cta-secondary">Hire Me</a>
+    </div>
+  </div>
+</main>
+
+<footer><div class="footer-inner">
+  <div class="footer-copy">© 2025 Caleb Wachira Muthoni · Kirinyaga, Kenya 🇰🇪</div>
+  <div class="footer-links">
+    <a href="about.html"  class="footer-link">About</a>
+    <a href="contact.html" class="footer-link">Contact</a>
+    <a href="https://github.com/Calwachira" target="_blank" class="footer-link">GitHub ↗</a>
+  </div>
+</div></footer>
+<script src="shared.js"></script>
+</body>
+</html>

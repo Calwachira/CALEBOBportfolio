@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin — Caleb Wachira</title>
+  <link rel="stylesheet" href="shared.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    /* ── ADMIN USES ITS OWN DARK THEME — Deep Slate + Acid Green accent ── */
+    body {
+      background: #0C0E18;
+      color: #E2E8F0;
+      cursor: none;
+    }
+
+    #cursor      { background: var(--nav-acid); box-shadow: 0 0 14px rgba(180,255,0,0.5); }
+    #cursor-ring { border-color: rgba(180,255,0,0.4); }
+    body.hovering #cursor { background: #CCFF00; }
+
+    /* ── LOGIN SCREEN ── */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 20%, rgba(139,43,226,0.12) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 80% at 80% 80%, rgba(180,255,0,0.07) 0%, transparent 50%),
+        #0C0E18;
+    }
+
+    .login-card {
+      background: rgba(20,24,40,0.97);
+      border-radius: 24px; padding: 52px 44px;
+      max-width: 440px; width: 100%; text-align: center;
+      border: 1px solid rgba(180,255,0,0.15);
+      box-shadow: 0 0 60px rgba(180,255,0,0.06), 0 0 0 1px rgba(255,255,255,0.04);
+    }
+
+    .login-logo {
+      width: 68px; height: 68px;
+      background: var(--nav-logo-grad);
+      border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px; color: #1E2330; letter-spacing: 2px;
+      margin: 0 auto 22px;
+      box-shadow: 0 0 20px rgba(180,255,0,0.35);
+    }
+    .login-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px; letter-spacing: 3px; color: white; margin-bottom: 6px;
+    }
+    .login-sub { font-size: 13px; color: #7A8499; margin-bottom: 32px; line-height: 1.6; }
+
+    /* Login inputs */
+    .login-card .input-label { color: #7A8499; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; }
+    .login-card .input-field {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(180,255,0,0.15);
+      color: white; border-radius: 12px;
+    }
+    .login-card .input-field::placeholder { color: rgba(255,255,255,0.2); }
+    .login-card .input-field:focus {
+      border-color: var(--nav-acid);
+      background: rgba(180,255,0,0.06);
+      box-shadow: 0 0 0 3px rgba(180,255,0,0.1);
+    }
+
+    .btn-login {
+      width: 100%; margin-top: 16px; border-radius: 12px;
+      justify-content: center; padding: 14px 24px;
+      background: linear-gradient(135deg, #7ACC00, var(--nav-acid));
+      color: #0C0E18; font-weight: 700; font-size: 14px; letter-spacing: 0.5px;
+      border: none; cursor: pointer; font-family: 'Space Grotesk', sans-serif;
+      transition: all 0.3s; box-shadow: 0 0 20px rgba(180,255,0,0.3);
+    }
+    .btn-login:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(180,255,0,0.5); }
+
+    .login-error {
+      padding: 11px 16px; border-radius: 10px;
+      background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.2);
+      font-size: 12px; color: #F87171; margin-top: 14px; display: none;
+    }
+    .login-error.show { display: block; }
+    .login-success {
+      padding: 11px 16px; border-radius: 10px;
+      background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.2);
+      font-size: 12px; color: #4ADE80; margin-top: 14px; display: none;
+    }
+    .login-success.show { display: block; }
+
+    .forgot-link {
+      font-size: 12px; color: rgba(180,255,0,0.7); cursor: pointer;
+      margin-top: 14px; display: inline-block; text-decoration: underline;
+      transition: color 0.2s;
+    }
+    .forgot-link:hover { color: var(--nav-acid); }
+
+    /* OTP */
+    .otp-step { display: none; }
+    .otp-step.active { display: block; }
+    .otp-inputs { display: flex; gap: 8px; justify-content: center; margin: 20px 0; }
+    .otp-box {
+      width: 46px; height: 54px; border: 2px solid rgba(180,255,0,0.2);
+      border-radius: 12px; text-align: center; font-size: 22px; font-weight: 700;
+      color: white; background: rgba(255,255,255,0.05); outline: none; transition: all 0.2s;
+      font-family: 'Bebas Neue', sans-serif;
+    }
+    .otp-box:focus { border-color: var(--nav-acid); box-shadow: 0 0 0 3px rgba(180,255,0,0.15); }
+    .otp-timer { font-size: 12px; color: #7A8499; margin-top: 4px; }
+    .resend-link { font-size: 12px; color: rgba(180,255,0,0.7); cursor: pointer; text-decoration: underline; display: none; }
+    .resend-link.show { display: inline; }
+
+    /* PW Strength */
+    .pw-strength { height: 3px; border-radius: 4px; margin-top: 6px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .pw-strength-bar { height: 100%; width: 0; border-radius: 4px; transition: width 0.3s, background 0.3s; }
+
+    /* ── DASHBOARD ── */
+    .dashboard { display: none; min-height: 100vh; }
+    .dashboard.show { display: block; }
+
+    .dash-header {
+      background: rgba(14,17,32,0.98);
+      border-bottom: 1px solid rgba(180,255,0,0.1);
+      padding: 0 60px; height: 72px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(20px);
+    }
+    .dash-brand { display: flex; align-items: center; gap: 12px; }
+    .dash-logo {
+      width: 36px; height: 36px;
+      background: var(--nav-logo-grad);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bebas Neue', sans-serif; font-size: 14px; color: #1E2330;
+      box-shadow: 0 0 12px rgba(180,255,0,0.3);
+    }
+    .dash-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 2px; color: white; }
+    .dash-title span { color: var(--nav-acid); }
+    .dash-sub { font-size: 10px; color: #7A8499; letter-spacing: 0.5px; margin-top: 1px; }
+
+    .dash-actions { display: flex; gap: 10px; align-items: center; }
+    .dash-time { font-size: 11px; color: #7A8499; }
+    .btn-back {
+      font-size: 12px; font-weight: 600; color: rgba(180,255,0,0.7);
+      text-decoration: none; padding: 7px 14px;
+      border: 1px solid rgba(180,255,0,0.2); border-radius: 8px;
+      transition: all 0.2s;
+    }
+    .btn-back:hover { color: var(--nav-acid); border-color: rgba(180,255,0,0.5); background: rgba(180,255,0,0.07); }
+    .btn-logout {
+      font-size: 12px; font-weight: 600; color: #9AA5B8;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      padding: 7px 16px; border-radius: 8px; cursor: pointer; transition: all 0.2s;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .btn-logout:hover { border-color: rgba(248,113,113,0.4); color: #F87171; background: rgba(248,113,113,0.06); }
+
+    .dash-content { padding: 48px 60px; max-width: 1320px; margin: 0 auto; }
+
+    /* SECTION TITLES */
+    .dash-section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px; letter-spacing: 2px; color: white; margin-bottom: 4px;
+    }
+    .dash-section-title span { color: var(--nav-acid); }
+    .dash-section-sub { font-size: 12px; color: #7A8499; margin-bottom: 28px; letter-spacing: 0.3px; }
+
+    /* ── STAT CARDS ── */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 48px;
+    }
+    .stat-card {
+      background: rgba(20,24,40,0.9);
+      border-radius: 16px; padding: 26px 24px;
+      border: 1px solid rgba(255,255,255,0.05);
+      position: relative; overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    .stat-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.02) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .stat-card:hover { border-color: rgba(180,255,0,0.2); transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+    .stat-card.acid { border-color: rgba(180,255,0,0.25); background: linear-gradient(135deg, rgba(180,255,0,0.08), rgba(20,24,40,0.9)); }
+    .stat-card.acid:hover { border-color: rgba(180,255,0,0.5); box-shadow: 0 0 30px rgba(180,255,0,0.12); }
+    .stat-card.violet { border-color: rgba(139,43,226,0.25); background: linear-gradient(135deg, rgba(139,43,226,0.1), rgba(20,24,40,0.9)); }
+    .stat-card.orange { border-color: rgba(255,107,0,0.25); background: linear-gradient(135deg, rgba(255,107,0,0.08), rgba(20,24,40,0.9)); }
+    .stat-card.gold   { border-color: rgba(201,168,76,0.25); background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(20,24,40,0.9)); }
+
+    .stat-icon-wrap { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 16px; }
+    .stat-card.acid    .stat-icon-wrap { background: rgba(180,255,0,0.15); }
+    .stat-card.violet  .stat-icon-wrap { background: rgba(139,43,226,0.2); }
+    .stat-card.orange  .stat-icon-wrap { background: rgba(255,107,0,0.15); }
+    .stat-card.gold    .stat-icon-wrap { background: rgba(201,168,76,0.15); }
+    .stat-card:not(.acid):not(.violet):not(.orange):not(.gold) .stat-icon-wrap { background: rgba(255,255,255,0.06); }
+
+    .stat-n {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 48px; line-height: 1; letter-spacing: -1px; color: white;
+    }
+    .stat-card.acid   .stat-n { color: var(--nav-acid); text-shadow: 0 0 20px rgba(180,255,0,0.4); }
+    .stat-card.violet .stat-n { color: #C084FC; }
+    .stat-card.orange .stat-n { color: #FF8C33; }
+    .stat-card.gold   .stat-n { color: #D4B96A; }
+    .stat-l { font-size: 11px; color: #7A8499; font-weight: 500; margin-top: 6px; letter-spacing: 0.5px; text-transform: uppercase; }
+    .stat-trend { font-size: 11px; margin-top: 8px; font-weight: 600; }
+    .trend-up   { color: #4ADE80; }
+    .trend-zero { color: #7A8499; }
+
+    /* ── CHART ── */
+    .chart-card {
+      background: rgba(20,24,40,0.9); border-radius: 18px; padding: 36px;
+      border: 1px solid rgba(255,255,255,0.05); margin-bottom: 40px;
+      transition: border-color 0.3s;
+    }
+    .chart-card:hover { border-color: rgba(180,255,0,0.15); }
+    .chart-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; flex-wrap: wrap; gap: 12px; }
+    .chart-legend { display: flex; gap: 16px; flex-wrap: wrap; }
+    .chart-legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #7A8499; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    .chart-bars { display: flex; align-items: flex-end; gap: 8px; height: 180px; overflow-x: auto; padding-bottom: 8px; }
+    .chart-bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 44px; flex: 1; max-width: 60px; }
+    .chart-bar-count { font-size: 10px; font-weight: 700; color: #9AA5B8; }
+    .chart-bar {
+      width: 100%; border-radius: 6px 6px 0 0; min-height: 4px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.15), rgba(255,255,255,0.06));
+      transition: height 1.2s cubic-bezier(0.4,0,0.2,1);
+    }
+    .chart-bar.today {
+      background: linear-gradient(180deg, var(--nav-acid), #7ACC00);
+      box-shadow: 0 0 12px rgba(180,255,0,0.4), 0 -2px 0 0 rgba(180,255,0,0.6);
+    }
+    .chart-bar.recent { background: linear-gradient(180deg, rgba(180,255,0,0.4), rgba(180,255,0,0.15)); }
+    .chart-date { font-size: 9px; color: #7A8499; font-weight: 500; white-space: nowrap; transform: rotate(-40deg); transform-origin: top center; margin-top: 4px; }
+    .no-data { font-size: 13px; color: #7A8499; text-align: center; padding: 40px; }
+
+    /* ── MESSAGES ── */
+    .messages-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+    }
+    .msg-count-badge {
+      padding: 5px 14px; border-radius: 100px;
+      background: rgba(180,255,0,0.1); color: var(--nav-acid);
+      font-size: 11px; font-weight: 700; border: 1px solid rgba(180,255,0,0.2);
+      letter-spacing: 0.5px;
+    }
+    .msg-filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .filter-btn {
+      padding: 6px 14px; border-radius: 100px; font-size: 11px; font-weight: 600;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      color: #7A8499; cursor: pointer; transition: all 0.2s;
+      font-family: 'Space Grotesk', sans-serif; letter-spacing: 0.3px;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: rgba(180,255,0,0.1); border-color: rgba(180,255,0,0.3); color: var(--nav-acid);
+    }
+    .btn-clear-all {
+      font-size: 11px; color: #F87171; background: none; border: none;
+      cursor: pointer; font-weight: 600; padding: 6px 12px; border-radius: 8px;
+      transition: background 0.2s; font-family: 'Space Grotesk', sans-serif;
+    }
+    .btn-clear-all:hover { background: rgba(248,113,113,0.1); }
+
+    .message-card {
+      background: rgba(20,24,40,0.9); border-radius: 14px; padding: 26px 28px;
+      border: 1px solid rgba(255,255,255,0.05); margin-bottom: 14px;
+      transition: all 0.3s ease; position: relative; overflow: hidden;
+    }
+    .message-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: rgba(255,255,255,0.08); border-radius: 2px;
+    }
+    .message-card.unread::before { background: var(--nav-acid); box-shadow: 0 0 8px rgba(180,255,0,0.4); }
+    .message-card:hover { border-color: rgba(180,255,0,0.2); box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+
+    .msg-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+    .msg-sender { display: flex; align-items: center; gap: 14px; }
+    .msg-avatar {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(180,255,0,0.2), rgba(180,255,0,0.08));
+      border: 1px solid rgba(180,255,0,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--nav-acid);
+    }
+    .msg-name { font-size: 15px; font-weight: 700; color: white; }
+    .msg-contacts { font-size: 11px; color: #7A8499; margin-top: 3px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .msg-contacts a { color: #7EB8F7; text-decoration: none; transition: color 0.2s; }
+    .msg-contacts a:hover { color: white; }
+
+    .msg-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .msg-subject-tag {
+      padding: 4px 12px; border-radius: 100px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+    }
+    .tag-internship { background: rgba(180,255,0,0.1); color: var(--nav-acid); border: 1px solid rgba(180,255,0,0.2); }
+    .tag-hackathon  { background: rgba(139,43,226,0.15); color: #C084FC; border: 1px solid rgba(139,43,226,0.2); }
+    .tag-project    { background: rgba(65,105,184,0.15); color: #7EB8F7; border: 1px solid rgba(65,105,184,0.2); }
+    .tag-feedback   { background: rgba(201,168,76,0.12); color: #D4B96A; border: 1px solid rgba(201,168,76,0.2); }
+    .tag-hello      { background: rgba(74,222,128,0.1); color: #4ADE80; border: 1px solid rgba(74,222,128,0.2); }
+    .tag-other      { background: rgba(255,255,255,0.05); color: #9AA5B8; border: 1px solid rgba(255,255,255,0.08); }
+    .tag-default    { background: rgba(255,255,255,0.05); color: #9AA5B8; border: 1px solid rgba(255,255,255,0.08); }
+
+    .msg-date { font-size: 11px; color: #7A8499; }
+    .unread-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--nav-acid); box-shadow: 0 0 6px rgba(180,255,0,0.6); flex-shrink: 0; }
+
+    .msg-body-text {
+      font-size: 13px; color: #9AA5B8; line-height: 1.75;
+      background: rgba(255,255,255,0.025); padding: 14px 18px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.05); margin-top: 2px;
+    }
+    .msg-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .btn-reply-email {
+      background: rgba(126,184,247,0.1); color: #7EB8F7;
+      border: 1px solid rgba(126,184,247,0.2); padding: 7px 16px;
+      border-radius: 8px; font-size: 11px; font-weight: 700;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.2s; letter-spacing: 0.3px;
+    }
+    .btn-reply-email:hover { background: rgba(126,184,247,0.18); border-color: rgba(126,184,247,0.4); }
+    .btn-reply-wa {
+      background: rgba(37,211,102,0.1); color: #25D366;
+      border: 1px solid rgba(37,211,102,0.2); padding: 7px 16px;
+      border-radius: 8px; font-size: 11px; font-weight: 700;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.2s;
+    }
+    .btn-reply-wa:hover { background: rgba(37,211,102,0.18); }
+    .btn-mark-read {
+      background: rgba(180,255,0,0.07); color: rgba(180,255,0,0.7);
+      border: 1px solid rgba(180,255,0,0.15); padding: 7px 14px;
+      border-radius: 8px; font-size: 11px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s; font-family: 'Space Grotesk', sans-serif;
+    }
+    .btn-mark-read:hover { background: rgba(180,255,0,0.12); color: var(--nav-acid); }
+    .btn-del {
+      background: rgba(248,113,113,0.08); color: #F87171;
+      border: 1px solid rgba(248,113,113,0.15); padding: 7px 14px;
+      border-radius: 8px; font-size: 11px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s; font-family: 'Space Grotesk', sans-serif;
+    }
+    .btn-del:hover { background: rgba(248,113,113,0.16); border-color: rgba(248,113,113,0.3); }
+
+    .no-messages {
+      text-align: center; padding: 60px 40px;
+      background: rgba(20,24,40,0.6); border-radius: 16px;
+      border: 1px dashed rgba(180,255,0,0.12);
+    }
+    .no-messages p { font-size: 14px; color: #7A8499; margin-top: 14px; }
+
+    /* ── SECURITY SECTION ── */
+    .security-card {
+      background: rgba(20,24,40,0.9); border-radius: 18px; padding: 36px;
+      border: 1px solid rgba(255,255,255,0.05); margin-bottom: 40px;
+      transition: border-color 0.3s;
+    }
+    .security-card:hover { border-color: rgba(180,255,0,0.12); }
+    .security-card .input-field {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(255,255,255,0.1);
+      color: white; border-radius: 10px;
+    }
+    .security-card .input-field::placeholder { color: rgba(255,255,255,0.2); }
+    .security-card .input-field:focus {
+      border-color: var(--nav-acid);
+      background: rgba(180,255,0,0.05);
+      box-shadow: 0 0 0 3px rgba(180,255,0,0.1);
+    }
+    .security-card .input-label { color: #7A8499; }
+    .pw-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: end; }
+    .btn-update-pw {
+      margin-top: 18px; padding: 12px 28px; border-radius: 10px;
+      background: rgba(180,255,0,0.12); color: var(--nav-acid);
+      border: 1px solid rgba(180,255,0,0.25); cursor: pointer;
+      font-size: 13px; font-weight: 700; font-family: 'Space Grotesk', sans-serif;
+      transition: all 0.25s; letter-spacing: 0.3px;
+    }
+    .btn-update-pw:hover { background: rgba(180,255,0,0.2); border-color: rgba(180,255,0,0.4); box-shadow: 0 0 16px rgba(180,255,0,0.15); }
+
+    .pw-msg { font-size: 12px; margin-top: 14px; display: none; padding: 10px 16px; border-radius: 10px; }
+    .pw-msg.success { display: block; background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.2); color: #4ADE80; }
+    .pw-msg.error   { display: block; background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.2); color: #F87171; }
+
+    /* ── QUICK ACTIONS PANEL ── */
+    .quick-actions {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap: 12px;
+      margin-bottom: 40px;
+    }
+    .quick-action {
+      background: rgba(20,24,40,0.9);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 14px; padding: 20px 18px; text-align: center;
+      text-decoration: none; transition: all 0.25s ease; cursor: pointer;
+    }
+    .quick-action:hover { transform: translateY(-4px); border-color: rgba(180,255,0,0.3); background: rgba(180,255,0,0.05); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+    .qa-icon { font-size: 24px; margin-bottom: 10px; }
+    .qa-label { font-size: 12px; font-weight: 600; color: #9AA5B8; letter-spacing: 0.3px; }
+    .quick-action:hover .qa-label { color: var(--nav-acid); }
+
+    /* DIVIDER */
+    .section-divider { height: 1px; background: rgba(255,255,255,0.05); margin: 44px 0; }
+
+    /* Scroll bar */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
+    ::-webkit-scrollbar-thumb { background: rgba(180,255,0,0.3); border-radius: 4px; }
+
+    @media(max-width:1000px){ .stats-row{grid-template-columns:repeat(2,1fr);} .pw-row{grid-template-columns:1fr;} }
+    @media(max-width:600px)  { .stats-row{grid-template-columns:1fr 1fr;} .dash-header,.dash-content{padding-left:20px;padding-right:20px;} .login-card{padding:36px 24px;} }
+    @media(max-width:400px)  { .stats-row{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body data-page="admin">
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- ═══════════════════════════════════════════
+     LOGIN SCREEN
+═══════════════════════════════════════════ -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-card fade-up">
+    <div class="login-logo">CW</div>
+    <div class="login-title">Admin Access</div>
+    <div class="login-sub">Secure dashboard for Caleb Wachira.<br>Password-protected · OTP reset available.</div>
+
+    <!-- STEP 1 — Password -->
+    <div id="stepLogin" class="otp-step active">
+      <div class="input-wrap" style="text-align:left;">
+        <label class="input-label">Password</label>
+        <input class="input-field" type="password" id="pwInput" placeholder="Enter admin password"
+               onkeydown="if(event.key==='Enter')login()"/>
+      </div>
+      <button class="btn-login" onclick="login()">Unlock Dashboard →</button>
+      <div class="login-error" id="loginError">Incorrect password. Please try again.</div>
+      <div><span class="forgot-link" onclick="startReset()">Forgot password? Reset via OTP →</span></div>
+    </div>
+
+    <!-- STEP 2 — OTP -->
+    <div id="stepOTP" class="otp-step">
+      <div style="font-size:12px;color:#7A8499;margin-bottom:20px;line-height:1.7;">
+        A 6-digit OTP has been sent to<br>
+        <strong style="color:var(--nav-acid);">wachiracaleb908@gmail.com</strong>
+      </div>
+      <div class="otp-inputs">
+        <input class="otp-box" type="text" maxlength="1" inputmode="numeric" oninput="otpNav(this,0)" onkeydown="otpBack(event,0)"/>
+        <input class="otp-box" type="text" maxlength="1" inputmode="numeric" oninput="otpNav(this,1)" onkeydown="otpBack(event,1)"/>
+        <input class="otp-box" type="text" maxlength="1" inputmode="numeric" oninput="otpNav(this,2)" onkeydown="otpBack(event,2)"/>
+        <input class="otp-box" type="text" maxlength="1" inputmode="numeric" oninput="otpNav(this,3)" onkeydown="otpBack(event,3)"/>
+        <input class="otp-box" type="text" maxlength="1" inputmode="numeric" oninput="otpNav(this,4)" onkeydown="otpBack(event,4)"/>
+        <input class="otp-box" type="text" maxlength="1" inputmode="numeric" oninput="otpNav(this,5)" onkeydown="otpBack(event,5)"/>
+      </div>
+      <div class="otp-timer" id="otpTimer">OTP expires in <strong id="otpCountdown">05:00</strong></div>
+      <span class="resend-link" id="resendLink" onclick="startReset()">Resend OTP</span>
+      <button class="btn-login" style="margin-top:18px;" onclick="verifyOTP()">Verify OTP →</button>
+      <div class="login-error" id="otpError">Invalid or expired OTP.</div>
+      <div style="margin-top:12px;"><span class="forgot-link" onclick="backToLogin()">← Back to login</span></div>
+    </div>
+
+    <!-- STEP 3 — New Password -->
+    <div id="stepNewPW" class="otp-step">
+      <div style="font-size:12px;color:#4ADE80;margin-bottom:22px;">✅ OTP verified! Set your new password.</div>
+      <div class="input-wrap" style="text-align:left;">
+        <label class="input-label">New Password</label>
+        <input class="input-field" type="password" id="newPwInput" placeholder="Minimum 8 characters"
+               oninput="checkPwStrength(this.value,'strengthBar')"/>
+        <div class="pw-strength"><div class="pw-strength-bar" id="strengthBar"></div></div>
+      </div>
+      <div class="input-wrap" style="margin-top:14px;text-align:left;">
+        <label class="input-label">Confirm Password</label>
+        <input class="input-field" type="password" id="confirmPwInput" placeholder="Repeat new password"/>
+      </div>
+      <button class="btn-login" style="margin-top:16px;" onclick="setNewPassword()">Save New Password →</button>
+      <div class="login-error"   id="newPwError">Passwords don't match or too short (min 8 chars).</div>
+      <div class="login-success" id="newPwSuccess">Password updated! Redirecting to login…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     DASHBOARD
+═══════════════════════════════════════════ -->
+<div class="dashboard" id="dashboard">
+
+  <!-- Header -->
+  <div class="dash-header">
+    <div class="dash-brand">
+      <div class="dash-logo">CW</div>
+      <div>
+        <div class="dash-title">Admin <span>Dashboard</span></div>
+        <div class="dash-sub">Welcome back, Caleb ✦</div>
+      </div>
+    </div>
+    <div class="dash-actions">
+      <div class="dash-time" id="lastUpdated"></div>
+      <a href="index.html" class="btn-back">← Back to Site</a>
+      <button class="btn-logout" onclick="logout()">Log Out</button>
+    </div>
+  </div>
+
+  <div class="dash-content">
+
+    <!-- ─ STAT CARDS ─ -->
+    <div class="stats-row fade-up">
+      <div class="stat-card acid">
+        <div class="stat-icon-wrap">💬</div>
+        <div class="stat-n" id="totalMessages">—</div>
+        <div class="stat-l">Total Messages</div>
+        <div class="stat-trend trend-up" id="unreadTrend"></div>
+      </div>
+      <div class="stat-card violet">
+        <div class="stat-icon-wrap">📅</div>
+        <div class="stat-n" id="todayVisitsD">—</div>
+        <div class="stat-l">Today's Visits</div>
+        <div class="stat-trend" id="visitTrend"></div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-icon-wrap">📊</div>
+        <div class="stat-n" id="daysTracked">—</div>
+        <div class="stat-l">Days Tracked</div>
+        <div class="stat-trend trend-zero" id="totalVisitsAll"></div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-icon-wrap">🔖</div>
+        <div class="stat-n" id="unreadCount">—</div>
+        <div class="stat-l">Unread Messages</div>
+        <div class="stat-trend" id="unreadSub"></div>
+      </div>
+    </div>
+
+    <!-- ─ QUICK ACTIONS ─ -->
+    <div class="quick-actions fade-up-1">
+      <a href="index.html"    class="quick-action"><div class="qa-icon">🏠</div><div class="qa-label">Home Page</div></a>
+      <a href="about.html"    class="quick-action"><div class="qa-icon">👤</div><div class="qa-label">About</div></a>
+      <a href="skills.html"   class="quick-action"><div class="qa-icon">⚡</div><div class="qa-label">Skills</div></a>
+      <a href="projects.html" class="quick-action"><div class="qa-icon">🛠️</div><div class="qa-label">Projects</div></a>
+      <a href="contact.html"  class="quick-action"><div class="qa-icon">📩</div><div class="qa-label">Contact</div></a>
+      <div class="quick-action" onclick="exportMessages()"><div class="qa-icon">📥</div><div class="qa-label">Export CSV</div></div>
+    </div>
+
+    <!-- ─ VISITOR CHART ─ -->
+    <div class="chart-card fade-up-1">
+      <div class="chart-header">
+        <div>
+          <div class="dash-section-title">Visitor <span>Trend</span></div>
+          <div class="dash-section-sub">Last 14 days of site traffic</div>
+        </div>
+        <div class="chart-legend">
+          <div class="chart-legend-item"><div class="legend-dot" style="background:var(--nav-acid);"></div>Today</div>
+          <div class="chart-legend-item"><div class="legend-dot" style="background:rgba(180,255,0,0.35);"></div>Recent</div>
+          <div class="chart-legend-item"><div class="legend-dot" style="background:rgba(255,255,255,0.15);"></div>Past</div>
+        </div>
+      </div>
+      <div class="chart-bars" id="chartBars">
+        <div class="no-data">No visit data yet. Share your portfolio!</div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ─ MESSAGES ─ -->
+    <div class="messages-section fade-up-2">
+      <div class="messages-bar">
+        <div>
+          <div class="dash-section-title">Visitor <span>Messages</span></div>
+          <div class="dash-section-sub">All messages received through the contact form</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span class="msg-count-badge" id="msgCountBadge">0 messages</span>
+          <button class="btn-clear-all" onclick="clearAllMessages()">Clear All</button>
+        </div>
+      </div>
+
+      <!-- Filter tabs -->
+      <div class="msg-filter-row" id="filterRow">
+        <button class="filter-btn active" data-filter="all" onclick="filterMessages('all',this)">All</button>
+        <button class="filter-btn" data-filter="unread"     onclick="filterMessages('unread',this)">Unread</button>
+        <button class="filter-btn" data-filter="internship" onclick="filterMessages('internship',this)">Internship</button>
+        <button class="filter-btn" data-filter="hackathon"  onclick="filterMessages('hackathon',this)">Hackathon</button>
+        <button class="filter-btn" data-filter="project"    onclick="filterMessages('project',this)">Project</button>
+        <button class="filter-btn" data-filter="feedback"   onclick="filterMessages('feedback',this)">Feedback</button>
+        <button class="filter-btn" data-filter="hello"      onclick="filterMessages('hello',this)">Hello</button>
+      </div>
+
+      <div id="messagesList"></div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <!-- ─ SECURITY ─ -->
+    <div class="security-card fade-up-2">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+        <div style="width:44px;height:44px;border-radius:12px;background:rgba(180,255,0,0.12);display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid rgba(180,255,0,0.2);">🔐</div>
+        <div>
+          <div class="dash-section-title">Security <span>Settings</span></div>
+          <div class="dash-section-sub" style="margin-bottom:0;">Change your admin password. OTP reset goes to wachiracaleb908@gmail.com</div>
+        </div>
+      </div>
+      <div class="pw-row">
+        <div class="input-wrap">
+          <label class="input-label">Current Password</label>
+          <input class="input-field" type="password" id="curPw" placeholder="Current password"/>
+        </div>
+        <div class="input-wrap">
+          <label class="input-label">New Password</label>
+          <input class="input-field" type="password" id="chNewPw" placeholder="Min 8 characters"
+                 oninput="checkPwStrength(this.value,'dashStrengthBar')"/>
+          <div class="pw-strength"><div class="pw-strength-bar" id="dashStrengthBar"></div></div>
+        </div>
+        <div class="input-wrap">
+          <label class="input-label">Confirm New Password</label>
+          <input class="input-field" type="password" id="chConfirmPw" placeholder="Repeat new password"/>
+        </div>
+      </div>
+      <button class="btn-update-pw" onclick="changePasswordFromDash()">Update Password →</button>
+      <div class="pw-msg" id="dashPwMsg"></div>
+    </div>
+
+  </div><!-- /dash-content -->
+</div><!-- /dashboard -->
+
+<script src="shared.js"></script>
+<script>
+// ════════════════════════════════════════════════
+// PASSWORD SYSTEM
+// ════════════════════════════════════════════════
+const DEFAULT_PW = 'caleb2026admin';
+function hashPw(str) {
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) + h) ^ str.charCodeAt(i);
+  return (h >>> 0).toString(36);
+}
+function getStoredHash() { return localStorage.getItem('cw_admin_pw_hash') || hashPw(DEFAULT_PW); }
+function checkPw(input)  { return hashPw(input) === getStoredHash(); }
+
+function checkPwStrength(val, barId) {
+  const bar = document.getElementById(barId); if(!bar) return;
+  let s = 0;
+  if(val.length>=8)        s++;
+  if(val.length>=12)       s++;
+  if(/[A-Z]/.test(val))   s++;
+  if(/[0-9]/.test(val))   s++;
+  if(/[^A-Za-z0-9]/.test(val)) s++;
+  bar.style.width      = (s/5*100)+'%';
+  bar.style.background = s<=1?'#F87171':s<=3?'#F59E0B':'#4ADE80';
+}
+
+// ════════════════════════════════════════════════
+// LOGIN / LOGOUT
+// ════════════════════════════════════════════════
+function login() {
+  const val = document.getElementById('pwInput').value;
+  if (checkPw(val)) {
+    showDashboard();
+  } else {
+    const err = document.getElementById('loginError'); err.classList.add('show');
+    const f   = document.getElementById('pwInput'); f.style.borderColor='#F87171';
+    setTimeout(()=>{ f.style.borderColor=''; err.classList.remove('show'); },2500);
+  }
+}
+function showDashboard() {
+  document.getElementById('loginWrap').style.display='none';
+  document.getElementById('dashboard').classList.add('show');
+  loadDashboard();
+}
+function logout() {
+  document.getElementById('loginWrap').style.display='flex';
+  document.getElementById('dashboard').classList.remove('show');
+  document.getElementById('pwInput').value='';
+  showStep('stepLogin');
+}
+function backToLogin() { clearOTPTimer(); showStep('stepLogin'); }
+
+// ════════════════════════════════════════════════
+// OTP RESET — EmailJS
+// ════════════════════════════════════════════════
+const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID';
+const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID';
+const EMAILJS_PUBLIC_KEY  = 'YOUR_PUBLIC_KEY';
+const RESET_EMAIL = 'wachiracaleb908@gmail.com';
+
+let currentOTP = '', otpExpiry = 0, otpTimer = null;
+function generateOTP() { return Math.floor(100000+Math.random()*900000).toString(); }
+
+async function startReset() {
+  currentOTP = generateOTP(); otpExpiry = Date.now()+5*60*1000;
+  emailjs.init(EMAILJS_PUBLIC_KEY);
+  try {
+    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+      to_email:RESET_EMAIL, otp_code:currentOTP, to_name:'Caleb', expiry:'5 minutes'
+    });
+  } catch(e){ console.warn('EmailJS:',e); }
+  showStep('stepOTP'); clearOTPBoxes(); startOTPTimer();
+  document.getElementById('otpError').classList.remove('show');
+  document.getElementById('resendLink').classList.remove('show');
+  setTimeout(()=>document.querySelectorAll('.otp-box')[0].focus(),100);
+}
+function startOTPTimer() {
+  clearOTPTimer();
+  const cd=document.getElementById('otpCountdown');
+  const rl=document.getElementById('resendLink');
+  const ti=document.getElementById('otpTimer');
+  otpTimer=setInterval(()=>{
+    const rem=Math.max(0,otpExpiry-Date.now());
+    const m=Math.floor(rem/60000),s=Math.floor((rem%60000)/1000);
+    cd.textContent=`0${m}:${s.toString().padStart(2,'0')}`;
+    if(rem<=0){clearOTPTimer();ti.innerHTML='OTP expired. ';rl.classList.add('show');}
+  },1000);
+}
+function clearOTPTimer(){ if(otpTimer){clearInterval(otpTimer);otpTimer=null;} }
+function clearOTPBoxes(){ document.querySelectorAll('.otp-box').forEach(b=>b.value=''); }
+function otpNav(el,idx){ el.value=el.value.replace(/[^0-9]/g,''); if(el.value&&idx<5)document.querySelectorAll('.otp-box')[idx+1].focus(); }
+function otpBack(e,idx){ if(e.key==='Backspace'&&!document.querySelectorAll('.otp-box')[idx].value&&idx>0)document.querySelectorAll('.otp-box')[idx-1].focus(); }
+function verifyOTP(){
+  const entered=[...document.querySelectorAll('.otp-box')].map(b=>b.value).join('');
+  const err=document.getElementById('otpError');
+  if(Date.now()>otpExpiry){err.textContent='OTP expired.';err.classList.add('show');return;}
+  if(entered===currentOTP){clearOTPTimer();showStep('stepNewPW');err.classList.remove('show');['newPwError','newPwSuccess'].forEach(id=>document.getElementById(id).classList.remove('show'));}
+  else{err.textContent='Incorrect OTP.';err.classList.add('show');clearOTPBoxes();document.querySelectorAll('.otp-box')[0].focus();}
+}
+function setNewPassword(){
+  const np=document.getElementById('newPwInput').value;
+  const cnf=document.getElementById('confirmPwInput').value;
+  if(np.length<8||np!==cnf){document.getElementById('newPwError').classList.add('show');return;}
+  localStorage.setItem('cw_admin_pw_hash',hashPw(np)); currentOTP='';
+  document.getElementById('newPwError').classList.remove('show');
+  document.getElementById('newPwSuccess').classList.add('show');
+  setTimeout(()=>{document.getElementById('newPwSuccess').classList.remove('show');showStep('stepLogin');},2200);
+}
+function showStep(id){
+  document.querySelectorAll('.otp-step').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ════════════════════════════════════════════════
+// CHANGE PASSWORD FROM DASHBOARD
+// ════════════════════════════════════════════════
+function changePasswordFromDash(){
+  const cur=document.getElementById('curPw').value;
+  const np=document.getElementById('chNewPw').value;
+  const cnf=document.getElementById('chConfirmPw').value;
+  const msg=document.getElementById('dashPwMsg'); msg.className='pw-msg';
+  if(!checkPw(cur)){msg.textContent='✗ Current password is incorrect.';msg.classList.add('error');return;}
+  if(np.length<8){msg.textContent='✗ New password must be at least 8 characters.';msg.classList.add('error');return;}
+  if(np!==cnf){msg.textContent='✗ Passwords do not match.';msg.classList.add('error');return;}
+  localStorage.setItem('cw_admin_pw_hash',hashPw(np));
+  ['curPw','chNewPw','chConfirmPw'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('dashStrengthBar').style.width='0';
+  msg.textContent='✓ Password updated successfully!'; msg.classList.add('success');
+  setTimeout(()=>{msg.className='pw-msg';},3500);
+}
+
+// ════════════════════════════════════════════════
+// DASHBOARD DATA LOADER
+// ════════════════════════════════════════════════
+let allMessages = [], currentFilter = 'all';
+
+function loadDashboard(){
+  const today    = new Date().toISOString().split('T')[0];
+  const visits   = JSON.parse(localStorage.getItem('cw_visits')   || '{}');
+  allMessages    = JSON.parse(localStorage.getItem('cw_messages') || '[]');
+  const readSet  = new Set(JSON.parse(localStorage.getItem('cw_read_msgs') || '[]'));
+
+  const totalV   = Object.values(visits).reduce((a,b)=>a+b,0);
+  const todayV   = visits[today]||0;
+  const unread   = allMessages.filter(m=>!readSet.has(String(m.timestamp))).length;
+
+  document.getElementById('totalMessages').textContent = allMessages.length;
+  document.getElementById('todayVisitsD').textContent  = todayV;
+  document.getElementById('daysTracked').textContent   = Object.keys(visits).length;
+  document.getElementById('unreadCount').textContent   = unread;
+  document.getElementById('unreadTrend').textContent   = unread > 0 ? `${unread} unread` : 'All read ✓';
+  document.getElementById('unreadTrend').className     = 'stat-trend '+(unread>0?'trend-up':'trend-zero');
+  document.getElementById('visitTrend').textContent    = `${totalV} total visits`;
+  document.getElementById('visitTrend').className      = 'stat-trend trend-zero';
+  document.getElementById('totalVisitsAll').textContent= `${totalV} total visits`;
+  document.getElementById('unreadSub').textContent     = allMessages.length>0?'from contact form':'No messages yet';
+  document.getElementById('unreadSub').className       = 'stat-trend trend-zero';
+  document.getElementById('msgCountBadge').textContent = allMessages.length+' message'+(allMessages.length!==1?'s':'');
+  document.getElementById('lastUpdated').textContent   = 'Updated '+new Date().toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'});
+
+  renderChart(visits,today);
+  renderMessages(allMessages,currentFilter);
+}
+
+// ════════════════════════════════════════════════
+// CHART
+// ════════════════════════════════════════════════
+function renderChart(visits,today){
+  const entries = Object.entries(visits).sort((a,b)=>a[0].localeCompare(b[0])).slice(-14);
+  const container = document.getElementById('chartBars');
+  if(!entries.length){container.innerHTML='<div class="no-data">No visit data yet.</div>';return;}
+  const max = Math.max(...entries.map(e=>e[1]),1);
+  const todayIdx = entries.findIndex(e=>e[0]===today);
+  container.innerHTML = '';
+  entries.forEach(([date,count],i)=>{
+    const h = Math.max((count/max)*160,4);
+    const cls = date===today?'today':i>=(entries.length-3)?'recent':'';
+    container.innerHTML+=`
+      <div class="chart-bar-wrap">
+        <div class="chart-bar-count">${count}</div>
+        <div class="chart-bar ${cls}" style="height:${h}px;"></div>
+        <div class="chart-date">${date.slice(5)}</div>
+      </div>`;
+  });
+}
+
+// ════════════════════════════════════════════════
+// MESSAGES
+// ════════════════════════════════════════════════
+const subjectLabels = {internship:'Internship',hackathon:'Hackathon',project:'Project',feedback:'Feedback',hello:'Hello',other:'Other','':'Message'};
+const subjectClasses = {internship:'tag-internship',hackathon:'tag-hackathon',project:'tag-project',feedback:'tag-feedback',hello:'tag-hello',other:'tag-other','':'tag-default'};
+
+function filterMessages(filter, btn){
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderMessages(allMessages, filter);
+}
+
+function renderMessages(msgs, filter){
+  const readSet = new Set(JSON.parse(localStorage.getItem('cw_read_msgs')||'[]'));
+  const container = document.getElementById('messagesList');
+
+  let filtered = [...msgs].reverse();
+  if(filter==='unread') filtered = filtered.filter(m=>!readSet.has(String(m.timestamp)));
+  else if(filter&&filter!=='all') filtered = filtered.filter(m=>m.subject===filter);
+
+  if(!filtered.length){
+    container.innerHTML=`<div class="no-messages"><div style="font-size:48px;">📭</div><p>${filter==='unread'?'No unread messages. All caught up!':'No messages in this category.'}</p></div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map((m,i)=>{
+    const isRead = readSet.has(String(m.timestamp));
+    const subj   = m.subject||'';
+    return `
+    <div class="message-card ${isRead?'':'unread'}" id="msg-${m.timestamp}" style="transition-delay:${i*0.04}s">
+      <div class="msg-top">
+        <div class="msg-sender">
+          <div class="msg-avatar">${m.name.charAt(0).toUpperCase()}</div>
+          <div>
+            <div class="msg-name">${escHtml(m.name)}</div>
+            <div class="msg-contacts">
+              ${m.email?`<a href="mailto:${escHtml(m.email)}">📧 ${escHtml(m.email)}</a>`:''}
+              ${m.phone?`<a href="tel:${escHtml(m.phone)}">📱 ${escHtml(m.phone)}</a>`:''}
+            </div>
+          </div>
+        </div>
+        <div class="msg-meta">
+          ${subj?`<span class="msg-subject-tag ${subjectClasses[subj]||'tag-default'}">${subjectLabels[subj]||subj}</span>`:''}
+          <span class="msg-date">📅 ${m.date}</span>
+          ${!isRead?'<div class="unread-dot"></div>':''}
+        </div>
+      </div>
+      <div class="msg-body-text">${escHtml(m.message)}</div>
+      <div class="msg-actions">
+        ${m.email?`<a href="mailto:${escHtml(m.email)}?subject=Re: Your message to Caleb Wachira" class="btn-reply-email">✉️ Reply Email</a>`:''}
+        ${m.phone?`<a href="https://wa.me/${m.phone.replace(/\D/g,'')}" target="_blank" class="btn-reply-wa">💬 WhatsApp</a>`:''}
+        ${!isRead?`<button class="btn-mark-read" onclick="markRead(${m.timestamp})">Mark Read</button>`:''}
+        <button class="btn-del" onclick="deleteMessage(${m.timestamp})">🗑 Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function markRead(ts){
+  const readSet = new Set(JSON.parse(localStorage.getItem('cw_read_msgs')||'[]'));
+  readSet.add(String(ts));
+  localStorage.setItem('cw_read_msgs',JSON.stringify([...readSet]));
+  const el = document.getElementById('msg-'+ts);
+  if(el){ el.classList.remove('unread'); el.querySelector('.unread-dot')?.remove(); el.querySelector('.btn-mark-read')?.remove(); }
+  const unread = allMessages.filter(m=>!readSet.has(String(m.timestamp))).length;
+  document.getElementById('unreadCount').textContent = unread;
+  document.getElementById('unreadTrend').textContent = unread>0?`${unread} unread`:'All read ✓';
+}
+
+function deleteMessage(ts){
+  allMessages = JSON.parse(localStorage.getItem('cw_messages')||'[]').filter(m=>m.timestamp!==ts);
+  localStorage.setItem('cw_messages',JSON.stringify(allMessages));
+  const el = document.getElementById('msg-'+ts);
+  if(el){ el.style.opacity='0'; el.style.transform='translateX(20px)'; setTimeout(()=>el.remove(),300); }
+  document.getElementById('totalMessages').textContent = allMessages.length;
+  document.getElementById('msgCountBadge').textContent = allMessages.length+' message'+(allMessages.length!==1?'s':'');
+  setTimeout(()=>renderMessages(allMessages,currentFilter),350);
+}
+
+function clearAllMessages(){
+  if(!confirm('Delete ALL messages? This cannot be undone.'))return;
+  localStorage.removeItem('cw_messages');
+  localStorage.removeItem('cw_read_msgs');
+  allMessages=[];
+  loadDashboard();
+}
+
+// ════════════════════════════════════════════════
+// EXPORT CSV
+// ════════════════════════════════════════════════
+function exportMessages(){
+  const msgs=JSON.parse(localStorage.getItem('cw_messages')||'[]');
+  if(!msgs.length){alert('No messages to export.');return;}
+  const header=['Name','Email','Phone','Subject','Message','Date'];
+  const rows=msgs.map(m=>[m.name,m.email,m.phone,m.subject,m.message,m.date].map(v=>`"${(v||'').replace(/"/g,'""')}"`).join(','));
+  const csv=[header.join(','),...rows].join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='caleb_portfolio_messages_'+new Date().toISOString().split('T')[0]+'.csv';
+  a.click();
+}
+
+function escHtml(str){
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+document.getElementById('pwInput').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+</script>
+</body>
+</html>
